@@ -1,35 +1,29 @@
 /*
-  File: 04_functions_and_dates/built_in_functions.sql
-  Topic: Built-in string, numeric, and aggregate functions
-  Target: airbnb_listings (MySQL)
+  Database: plastic_mfg_db
+  Table:    production_batches
+  Topic:    String & numeric transforms + WHERE + ORDER BY (Drill A)
+  Pipeline: SELECT -> FROM -> WHERE -> ORDER BY
 */
 
--- 1. Context setup
-CREATE DATABASE IF NOT EXISTS airbnb_portfolio;
-USE airbnb_portfolio;
+USE plastic_mfg_db;
 
--- 2. Exercise 1: String functions (formatting without mutating data)
+-- Step 1: Pull sku_code in uppercase as sku_upper.
 SELECT
-    city,
-    LOWER(country) AS country_lower,
-    CONCAT(city, ', ', country) AS country_label
-FROM airbnb_listings;
+  UPPER(sku_code) AS sku_upper
+FROM production_batches;
 
--- 3. Exercise 2: Table-wide numeric & aggregate summary
+-- Step 2: Add spec_label combining item_type and resin_grade with ' - '.
 SELECT
-    ROUND(AVG(number_of_rooms), 1) AS avg_rooms,
-    MIN(number_of_rooms) AS min_rooms,
-    MAX(number_of_rooms) AS max_rooms
-FROM airbnb_listings;
+  UPPER(sku_code) AS sku_upper,
+  CONCAT(item_type, ' - ', resin_grade) AS spec_label
+FROM production_batches;
 
--- 4. Exercise 3: Grouped summary (matches non-aggregated columns to GROUP BY)
+-- Step 3 (Final Drill A Query): Add total_cost_est (rounded to 2 decimals),
+-- filter to batches with rejections (rejected_qty > 0), and sort highest cost first.
 SELECT
-    country,
-    ROUND(AVG(number_of_rooms), 1) AS avg_rooms,
-    MIN(number_of_rooms) AS min_rooms,
-    MAX(number_of_rooms) AS max_rooms
-FROM airbnb_listings
-GROUP BY country;
-
--- 5. Safe reference (keep commented unless testing resets)
--- TRUNCATE TABLE airbnb_listings;
+  UPPER(sku_code) AS sku_upper,
+  CONCAT(item_type, ' - ', resin_grade) AS spec_label,
+  ROUND(produced_qty * unit_cost, 2) AS total_cost_est
+FROM production_batches
+WHERE rejected_qty > 0
+ORDER BY total_cost_est DESC;
